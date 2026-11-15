@@ -1,8 +1,8 @@
 // Ask (One More Chair) and Say it (The 3:00 AM Seam): panels, limits, keyboard, what they change, the other way, again, phone.
 // Usage: serve the repo root on 8731, then  node qa/verbs.cjs <outdir> [base-url]
 const {chromium}=require('playwright');const w=ms=>new Promise(r=>setTimeout(r,ms));const O=process.argv[2]+'/';const B=process.argv[3]||'http://127.0.0.1:8731/';
-(async()=>{const b=await chromium.launch();const fails=[];const need=(ok,what)=>{if(!ok)fails.push(what);return ok};
- const page=async(ep,vp)=>{const p=await b.newPage({viewport:vp||{width:1280,height:720}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});p.on('response',r=>{if(r.status()>=400)p.errs.push(r.status()+' '+r.url())});
+(async()=>{const b=await chromium.launch({proxy:process.env.LIVE&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});const fails=[];const need=(ok,what)=>{if(!ok)fails.push(what);return ok};
+ const page=async(ep,vp)=>{const p=await b.newPage({viewport:vp||{width:1280,height:720},ignoreHTTPSErrors:true});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});p.on('response',r=>{if(r.status()>=400)p.errs.push(r.status()+' '+r.url())});
   await p.goto(B+'docs/demos/played/scene.html?ep='+ep);await p.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:60000});await p.click('#start');await p.waitForFunction(()=>FILMPLAY.state.phase!=='start');return p};
  const run=(p,ph)=>p.evaluate(ph=>{for(let n=0;n<9000&&FILMPLAY.state.phase!==ph;n++)FILMPLAY.step(1/15)},ph);
  const notes=p=>p.$$eval('#reflect .note',n=>n.map(x=>x.textContent));

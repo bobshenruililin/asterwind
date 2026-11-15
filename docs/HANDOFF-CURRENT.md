@@ -1,6 +1,6 @@
 # Current handoff (keep this short and current)
 
-Updated 15 November 2026. Branch `claude/awesome-hypatia-6bf97q` (now includes `claude/blissful-noether-ryccjs`). Hosted on Vercel from this branch; see the release table for the URL.
+Updated 15 November 2026. Branch `claude/awesome-hypatia-6bf97q` (now includes `claude/blissful-noether-ryccjs`). **Live: https://asterwind.vercel.app/** (Vercel project `asterwind`, team `rejected1`, production deployment built from `3585fff` on this branch; verified live with `pages.cjs`, `verbs.cjs` and `night-v2.cjs`). The project's production branch is `main`, so a push here only makes a preview: promote or redeploy to update the live site.
 
 ## 15 November: the ideas, decided
 

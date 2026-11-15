@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const O=(process.argv[2]||'.')+'/';require('fs').mkdirSync(O,{recursive:true});const w=ms=>new Promise(r=>setTimeout(r,ms));
 const BASE=process.argv[3]||'http://127.0.0.1:8731/';const fails=[];const need=(ok,what)=>{if(!ok)fails.push(what);return ok};
 const until=async(p,fn,ms=60000)=>{const t=Date.now();while(Date.now()-t<ms){if(await p.evaluate(fn))return true;await w(200)}return false};
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[],bad=[];
+(async()=>{const b=await chromium.launch({proxy:process.env.LIVE&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});const p=await b.newPage({viewport:{width:1280,height:720},ignoreHTTPSErrors:true});const errs=[],bad=[];
  p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
  await p.goto(BASE+'docs/demos/unfolded/?v=2');await w(300);await p.evaluate(()=>{try{localStorage.clear()}catch{}});await p.reload();
  console.log('hub',need(await until(p,()=>Game.state().hubReady,20000),'hub ready'));await w(600);await p.screenshot({path:O+'0-title.png'});
