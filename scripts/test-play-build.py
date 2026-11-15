@@ -35,7 +35,7 @@ class PlayBuildTests(unittest.TestCase):
         self.put(PLAYED + 'voices/qm-01.mp3', 'quiet voice')
         self.put('docs/demos/unfolded/sound/tap.mp3', 'paper sound')
         self.put(PLAYED + 'scene.js', "const OK=['slides','scope','pixel','ship','seam'];")
-        for name in ('stage.js', 'support.js', 'pixel.js', 'responsive.css', 'story.js', 'story.css', 'clips.js'):
+        for name in ('stage.js', 'support.js', 'pixel.js', 'responsive.css', 'story.js', 'story.css', 'clips.js', 'verbs.js'):
             self.put(PLAYED + name, '/* fixture */')
         for episode in PLAYED_EPISODES:
             self.put(f'anthology/episodes/{episode}/story.json', {'setup': [], 'branches': {}})

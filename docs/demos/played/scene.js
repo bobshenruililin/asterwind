@@ -96,14 +96,28 @@ function filmBeat(b,d){const c=camFor(b.stage),z=reduced?1:Math.min(1.35,c.zoom)
  else{tw(S,'zoom',z,.8);tw(S,'cen',c.cen,.8)}
  if(b.cam1&&!reduced&&(b.cam1[0]!==c.zoom||b.cam1[1]/100!==c.cen[0]||b.cam1[2]/100!==c.cen[1]))at(fast+.1,()=>{tw(S,'zoom',Math.min(1.35,b.cam1[0]),Math.max(.6,d-fast-.1));tw(S,'cen',[b.cam1[1]/100,b.cam1[2]/100],Math.max(.6,d-fast-.1))});
  b.frames.forEach(fr=>at(fr.at/1000,()=>pose(fr.asset)));b.lines.forEach(l=>at(l.at/1000,()=>say(l.who,l.text,l.id)))}
-function playBeats(list,part,then){let t=0;list.forEach((b,i)=>{
+function playBeats(list,part,then,off=0){let t=0;
+ const sayAt=HAS_VERBS&&SCRIPT.say&&SCRIPT.say[part]?list.findIndex(b=>b.say):-1;
+ if(sayAt>=0){const rest=list.slice(sayAt+1),b=list[sayAt];playBeats(list.slice(0,sayAt),part,()=>saying(SCRIPT.say[part],b,()=>playBeats(rest,part,then,off+sayAt+1)),off);return}
+ list.forEach((b0,j)=>{const i=j+off,alt=HAS_VERBS&&(b0.alts||[]).find(cond),b=alt?{...b0,...alt}:b0;
  if(b.black){const d=b.duration/1000;at(t,()=>{tw(S,'dim',.95,Math.min(.3,d/3));at(Math.max(.1,d-.3),()=>tw(S,'dim',0,.5))});t+=d;return}
- if(SCRIPT){const key='v2:'+part+'-'+i,v=buf[key],d=v?Math.max(.6,v.duration+StoryUI.gap(b,list[i+1])):StoryUI.readTime(b.line,!b.speaker);
+ if(SCRIPT){const key='v2:'+part+'-'+i,v=alt?null:buf[key],d=v?Math.max(.6,v.duration+StoryUI.gap(b,list[j+1])):StoryUI.readTime(b.line,!b.speaker);
   at(t,()=>{shot(b.stage,d);const fr=b.frames||[],run=()=>fr.forEach(([ms,a])=>{if(ms>0)at(ms/1000,()=>pose(a))});
    /* a generated clip (docs/KLING-BRIEFS) plays over the beat only once approved in clips/manifest.json; otherwise the authored frames */
    if(b.clip&&window.Clips&&Clips.has(EP+'/'+b.clip))Clips.play(EP+'/'+b.clip,{frame:$('frame'),onEnd:()=>{if(fr.length)pose(fr[fr.length-1][1])},fallback:run});else run();if(b.line)say(b.speaker,b.line,v?key:null,d);if(SCENE_SOUND.at[b.stage])play('sfx:'+SCENE_SOUND.at[b.stage],.8);else if(/action/.test(b.stage))play('tap',.6)});t+=d;return}
  if(b.lines){const end=b.lines.reduce((m,l)=>Math.max(m,l.at/1000+(buf[l.id]?buf[l.id].duration+.7:(l.until-l.at)/1000)),0),d=Math.max(b.duration/1000,end);at(t,()=>filmBeat(b,d));t+=d;return}const d=Math.max(b.duration/1000,(b.speaker&&buf[cueId(part,i)]?buf[cueId(part,i)].duration+1.2:0));
  at(t,()=>{shot(b.stage,d);if(b.line)say(b.speaker,b.line,b.speaker?cueId(part,i):null);if(/action/.test(b.stage))play('tap',.6)});t+=d});at(t,then)}
+
+/* ---- what you know and what you said (verbs.js): conditions on beats, alternates and notes ---- */
+const known=new Set();const cond=o=>(!o.if||[].concat(o.if).every(k=>known.has(k)))&&(!o.unless||![].concat(o.unless).some(k=>known.has(k)));
+const HAS_VERBS=!!(SCRIPT&&window.Verbs&&UI);if(UI)UI.cond=cond;
+// Ask, before the decision: untimed; each answer plays in the scene as a line, and the faces turn to whoever answers.
+function asking(){const spec=SCRIPT.ask;phase='asking';shot('choice',2);live(spec.title);
+ Verbs.ask(spec,{answer(q){known.add(q.id);const c=(SCRIPT.cast||[]).find(c=>c.name===q.who);if(c&&c.at)attend(c.at[0],1.2);play('paper',.3);say(q.who,q.answer,null,StoryUI.readTime(q.answer))}})
+  .then(()=>{if(phase!=='asking')return;cues.length=0;$('cap').querySelector('.line').textContent='';$('cap').querySelector('.who').textContent='';decision()})}
+// Say it, after the decision: the beat marked "say" waits for your sentence, then the scene goes on from it.
+function saying(spec,b,done){phase='saying';live('You have decided. Say it to '+spec.to+'.');
+ Verbs.say(spec,{tap:()=>play('paper',.25)}).then(r=>{if(phase!=='saying')return;phase='consequence';for(const t of r.tags)known.add(t);const d=StoryUI.readTime(r.text);shot(b.stage,d);say('You',r.text,null,d);at(d,done)})}
 
 /* ---- the decision: the two objects are within reach ---- */
 let phase='start',choice=null,drag=null,hovered=null;
@@ -131,10 +145,10 @@ function commit(id){if(phase!=='decision')return;phase='consequence';UI&&(UI.dec
  live('You '+story.choice.actions.find(a=>a.id===id).label.toLowerCase()+'.');
  at(reduced?.2:.9,()=>{if(!layered){S.slide=null;S.so=[0,0]}playBeats(story.branches[id],id,ending)})}
 function ending(){phase='end';if(UI&&UI.reflect(choice,$('end'))){if(buf['v2:lesson'])at(1.2,()=>play('v2:lesson',.9));live(story.title+'. '+SCRIPT.reflections[choice].title+' What it kept: '+SCRIPT.reflections[choice].kept+' What it cost: '+SCRIPT.reflections[choice].cost+' '+(SCRIPT.lesson||''))}else{$('end').hidden=false;$('again').focus({preventScroll:true});live(story.title+'. Again, or the other way.')}if(!ending.sent){ending.sent=1;notify('completed',choice)}}
-function begin(){phase='setup';S.warps=[];heads=[];$('cap').querySelector('.line').textContent='';stage.show(camFor('open').plate);S.mix=0;S.zoom=1;S.cen=[.5,.5];S.dim=1;S.so=[0,0];S.so0=[0,0];S.slide=null;tw(S,'dim',0,2.2);
- playBeats(story.setup,'setup',decision)}
+function begin(){phase='setup';known.clear();window.Verbs&&Verbs.cancel();S.warps=[];heads=[];$('cap').querySelector('.line').textContent='';stage.show(camFor('open').plate);S.mix=0;S.zoom=1;S.cen=[.5,.5];S.dim=1;S.so=[0,0];S.so0=[0,0];S.slide=null;tw(S,'dim',0,2.2);
+ playBeats(story.setup,'setup',HAS_VERBS&&SCRIPT.ask?asking:decision)}
 $('again').onclick=()=>{window.Clips&&Clips.stop();$('end').hidden=true;UI&&UI.hideReflection();cues.length=0;tws.length=0;begin()};
-$('other').onclick=()=>{window.Clips&&Clips.stop();$('end').hidden=true;UI&&UI.hideReflection();cues.length=0;tws.length=0;const o=story.choice.actions.find(a=>a.id!==choice).id;stage.show(camFor('choice').plate);S.dim=0;S.zoom=1;S.cen=[.5,.5];decision();at(reduced?.1:.8,()=>commit(o))};
+$('other').onclick=()=>{window.Clips&&Clips.stop();window.Verbs&&Verbs.cancel();for(const k of [...known])if(!(SCRIPT&&SCRIPT.ask&&SCRIPT.ask.questions.some(q=>q.id===k)))known.delete(k);/* what you asked stays asked; what you said is said again */$('end').hidden=true;UI&&UI.hideReflection();cues.length=0;tws.length=0;const o=story.choice.actions.find(a=>a.id!==choice).id;stage.show(camFor('choice').plate);S.dim=0;S.zoom=1;S.cen=[.5,.5];decision();at(reduced?.1:.8,()=>commit(o))};
 
 /* ---- the frame ---- */
 const pointer={x:.5,y:.5};$('frame').addEventListener('pointermove',e=>{const [x,y]=fp(e);pointer.x=x;pointer.y=y});
@@ -149,6 +163,6 @@ $('snd').onclick=()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',Stri
 $('cc').onclick=()=>{const on=$('cc').getAttribute('aria-pressed')!=='true';$('cc').setAttribute('aria-pressed',String(on));$('cap').style.visibility=on?'visible':'hidden'};
 $('pause').onclick=()=>{paused=!paused;window.Clips&&Clips.pause(paused);$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume':'Pause';if(ac)paused?ac.suspend():ac.resume()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)$('pause').click()});
-window.FILMPLAY={get state(){return{phase,choice,T,ep:EP,layered}},commit,step};
+window.FILMPLAY={get state(){return{phase,choice,T,ep:EP,layered,known:[...known]}},commit,step,/* for checks: answer an open ask/say panel with its defaults */verb(){const o=window.Verbs&&Verbs.open;if(o)o.auto();return !!o}};
 })().catch(error=>{const ep=new URLSearchParams(location.search).get('ep');// if the scene can't load, offer its original film
  PlayedSupport.fail(error,ep==='seam'?'../../../film/index.html':'../../../anthology/episodes/'+(['slides','scope','pixel','ship'].includes(ep)?ep:'scope')+'/index.html')});

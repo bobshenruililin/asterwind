@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
+<title>Asterwind · Together</title>
+<meta name="description" content="Two people, one device: decide in secret, then argue the other side. A seminar mode for Asterwind.">
+<!-- Together: a pass-the-device mode for two (a seminar pair, two friends). It reads the stories' own scripts
+     (scripts/<ep>.json) and changes nothing in the night: no progress is saved and no outcome is reported. -->
+<style>
+@font-face{font-family:Newsreader;src:url('fonts/Newsreader-opsz.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url('fonts/Newsreader-opsz-italic.woff2') format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:Plex;src:url('fonts/IBMPlexMono-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Kalam;src:url('../../../app/assets/fonts/Kalam-Regular.ttf') format('truetype');font-display:swap}
+:root{--ink:#f3e7cf;--dim:#b9ae9a;--gold:#e9c27a;--paper:#efe4cf;--pink:#2f2a33}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#07070a;color:var(--ink);font:300 18px/1.5 Newsreader,Georgia,serif}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--gold)}
+.bar{display:flex;gap:16px;align-items:center;padding:14px clamp(16px,3vw,40px);font:500 10.5px Plex,ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.bar a{text-decoration:none}.bar .sp{flex:1}.bar button{background:none;border:1px solid #ffffff33;border-radius:16px;padding:.5em 1em;font:inherit;letter-spacing:inherit;text-transform:inherit;min-height:36px}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 60px}
+.k{margin:0;font:500 10.5px Plex,ui-monospace,monospace;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+h1{margin:.15em 0 .3em;font:300 clamp(40px,6.4vw,88px)/.98 Newsreader,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:.15em 0 .4em;font:300 clamp(26px,3.4vw,46px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.015em;text-wrap:balance}
+.lede{max-width:34em;color:#e3d7c0;font-size:clamp(17px,1.5vw,21px)}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font:500 11px Plex,ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.steps b{color:var(--gold);margin-right:.5em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;margin-top:28px}
+.story{position:relative;padding:0;border:0;background:#000;border-radius:3px;overflow:hidden;text-align:left;aspect-ratio:16/10}
+.story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s,filter .3s;filter:brightness(.8)}
+.story:hover img,.story:focus-visible img{transform:scale(1.04);filter:none}.story:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.story span{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(#0000,#000d);font:300 clamp(20px,2vw,27px)/1.1 Newsreader,Georgia,serif}
+.story small{display:block;margin-top:4px;font:500 10px Plex,ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.fine{margin-top:22px;color:#8d8577;font:italic 300 14px Newsreader,Georgia,serif}
+.scene{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:10px}
+.scene img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+.cast{margin:14px 0;padding:0;list-style:none;font-size:16px;color:#d9ccb4}.cast b{font-weight:500;color:var(--ink);margin-right:.5em}
+.q{font:italic 300 clamp(19px,1.9vw,26px)/1.3 Newsreader,Georgia,serif;color:#fbf2e2;margin:.6em 0}
+.go{display:inline-block;margin-top:10px;background:#e9c27a1f;border:1px solid var(--gold);border-radius:2px;color:#ffe2a0;padding:.6em 1.5em;min-height:46px;font:16px system-ui}
+.go:focus-visible,.opt:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.cover{min-height:70vh;display:grid;place-items:center;text-align:center}.cover>div{max-width:620px;width:100%}
+.opt{display:block;width:100%;text-align:left;background:#0e0e15;border:1px solid #e9c27a55;border-radius:3px;padding:.8em 1em;margin:.5em 0;min-height:60px}
+.opt b{display:block;font:400 clamp(19px,1.8vw,24px) Newsreader,Georgia,serif;color:#ffe7b3}.opt span{display:block;color:var(--dim);font-size:15px}
+.opt:hover{border-color:var(--gold)}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,30px);margin-top:18px}
+.side{border-top:1px solid #ffffff22;padding-top:14px}.side h3{margin:.2em 0 .5em;font:400 clamp(20px,2vw,27px)/1.15 Newsreader,Georgia,serif;color:#ffe7b3}
+.side p{margin:.3em 0;font-size:16px;color:#e3d7c0}.side p b{font:500 10px Plex,ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-right:.6em}
+.note{position:relative;margin:18px 6px 4px;padding:18px 20px 14px;background:var(--paper);color:var(--pink);font:19px/1.32 Kalam,cursive;box-shadow:0 10px 24px #000a;transform:rotate(var(--r,-1deg))}
+.note::before{content:'';position:absolute;left:50%;top:-9px;width:60px;height:19px;margin-left:-30px;background:#f3e6c4b8;transform:rotate(-2deg)}
+.note span{display:block;margin-top:8px;text-align:right;font-size:.9em;color:#5a5260}
+.task{margin-top:30px;padding:clamp(16px,2.4vw,28px);border:1px solid #e9c27a66;border-radius:3px;background:#e9c27a0f;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.task p{margin:.2em 0 0;font:300 clamp(20px,2.1vw,30px)/1.25 Newsreader,Georgia,serif;color:#fbf2e2;text-wrap:balance}
+.timer{font:500 clamp(34px,4.4vw,60px) Plex,ui-monospace,monospace;color:var(--gold);text-align:center}
+.lesson{margin:26px 0 0;max-width:36em;font:300 clamp(18px,1.8vw,25px)/1.3 Newsreader,Georgia,serif;color:#fbf2e2}
+@media(max-width:760px){.scene,.reveal,.task{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="bar"><a href="../../../">← The night</a><span>Asterwind · Together</span><span class="sp"></span><button id="home" hidden>Another story</button></div>
+<main id="app" aria-live="polite"></main>
+<script>
+'use strict';
+const A='../../../anthology/episodes/',F='../../../film/assets/';
+// The Empty Square is left out until its lived-experience review.
+const EPS=[['standup','The Quiet Minute',A+'standup/assets/reference-v1/02-turn-or-pass-decision.webp'],['slides','The Missing Name',A+'slides/assets/decision.webp'],
+ ['scope','One More Chair',A+'scope/assets/runtime/decision.webp'],['ship','Before the Doors Open',A+'ship/assets/decision.webp'],['seam','The 3:00 AM Seam',F+'performanceOffer.webp']];
+const app=document.getElementById('app'),$=id=>document.getElementById(id),cache={};let S=null,timerId=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(ep){if(!cache[ep]){const r=await fetch('scripts/'+ep+'.json');if(!r.ok)throw new Error('story');cache[ep]=await r.json()}return cache[ep]}
+function focusFirst(){setTimeout(()=>app.querySelector('button')?.focus({preventScroll:true}),50)}
+function home(){clearInterval(timerId);S=null;$('home').hidden=true;
+ app.innerHTML=`<p class="k">Two people · one device · ten minutes</p><h1>Decide apart.<br>Then talk.</h1>
+ <p class="lede">Each of you chooses in secret, so nobody leans on the other’s answer. Then the game gives you something to argue about. The conversation is the point.</p>
+ <ul class="steps"><li><b>1</b>Read the room together</li><li><b>2</b>Choose alone</li><li><b>3</b>Reveal</li><li><b>4</b>Argue the other side</li></ul><div class="grid"></div>
+ <p class="fine">Nothing is saved or scored. The Empty Square is left out of this mode until its lived-experience review.</p>`;
+ for(const [ep,title,img] of EPS){const b=document.createElement('button');b.className='story';b.innerHTML=`<img src="${img}" alt=""><span>${esc(title)}<small>Two ways to go</small></span>`;b.onclick=()=>story(ep,img);app.querySelector('.grid').append(b)}}
+async function story(ep,img){let s;try{s=await load(ep)}catch{app.innerHTML='<h2>That story couldn’t load.</h2><button class="go" id="back">Back</button>';$('back').onclick=home;return}
+ S={ep,s,img,picks:[]};$('home').hidden=false;
+ app.innerHTML=`<div class="scene"><img src="${img}" alt=""><div><p class="k">${esc(s.intro.kicker)}</p><h2>${esc(s.title)}</h2><p>${esc(s.intro.text)}</p>
+ <ul class="cast">${s.cast.filter(c=>c.name!=='You').map(c=>`<li><b>${esc(c.name)}</b>${esc(c.role)}</li>`).join('')}</ul>
+ <p class="q">${esc(s.prompt)}</p><button class="go" id="p1">Player one chooses · player two, look away</button></div></div>`;$('p1').onclick=()=>choose(0);focusFirst()}
+function choose(n){const s=S.s;app.innerHTML=`<div class="cover"><div><p class="k">Player ${n?'two':'one'}, in secret</p><p class="q">${esc(s.prompt)}</p><div id="o"></div></div></div>`;
+ for(const id of Object.keys(s.choices)){const c=s.choices[id],b=document.createElement('button');b.className='opt';b.innerHTML=`<b>${esc(c.label)}</b><span>${esc(c.hint)}</span>`;b.onclick=()=>{S.picks[n]=id;n?reveal():pass()};$('o').append(b)}focusFirst()}
+function pass(){app.innerHTML=`<div class="cover"><div><p class="k">Chosen</p><h2>Hand it to player two.</h2><button class="go" id="p2">I’m player two</button></div></div>`;$('p2').onclick=()=>choose(1);focusFirst()}
+function reveal(){const s=S.s,[a,b]=S.picks,same=a===b;
+ const note=(id,i)=>{const n=(s.notes?.[id]||[]).filter(x=>!x.if);const pick=n[n.length-1];return pick?`<div class="note" style="--r:${i?1.2:-1.4}deg">${esc(pick.text)}<span>— ${esc(pick.from)}</span></div>`:''};
+ const side=(n,id,i)=>{const c=s.choices[id],r=s.reflections[id];return `<div class="side"><p class="k">Player ${n}</p><h3>${esc(c.label)}</h3><p><b>Keeps</b>${esc(r.kept)}</p><p><b>Costs</b>${esc(r.cost)}</p>${note(id,i)}</div>`};
+ const secs=same?45:60;
+ app.innerHTML=`<p class="k">${esc(s.title)}</p><h2>${same?'You chose the same.':'You chose differently.'}</h2><div class="reveal">${side('one',a,0)}${side('two',b,1)}</div>
+ <div class="task"><div><span class="k">Your task</span><p>${same?'Each of you: name one cost of this choice that nobody in the story would say out loud.':'Argue for the other person’s choice, as well as you can. Then say what would change your own mind.'}</p></div>
+ <div><div class="timer" id="t" role="timer">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</div><button class="go" id="clock">Start the clock</button></div></div>
+ ${s.lesson?`<p class="lesson">${esc(s.lesson)}</p>`:''}<button class="go" id="again" style="margin-top:22px">Another story</button>`;
+ $('clock').onclick=()=>{let left=secs;clearInterval(timerId);$('clock').textContent='Restart';$('t').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  timerId=setInterval(()=>{left--;const t=$('t');if(!t){clearInterval(timerId);return}t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(timerId);t.textContent='Time'}},1000)};
+ $('again').onclick=home;focusFirst()}
+$('home').onclick=home;home();
+window.TOGETHER={story:ep=>story(ep,EPS.find(e=>e[0]===ep)[2]),pick(n,i){S.picks[n]=Object.keys(S.s.choices)[i];n?reveal():pass()},get state(){return S}};
+</script></body></html>

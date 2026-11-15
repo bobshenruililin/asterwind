@@ -9,12 +9,12 @@ require('fs').mkdirSync(O,{recursive:true});const w=ms=>new Promise(r=>setTimeou
   await p.goto(BASE+'docs/demos/played/scene.html?ep='+ep);await p.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:30000});await w(800);
   const intro=await p.isVisible('#intro');await p.screenshot({path:O+ep+'-1-intro.png'});await p.click('#start');
   await p.waitForFunction(()=>FILMPLAY.state.phase!=='start',null,{timeout:30000});await w(1200);await p.screenshot({path:O+ep+'-2-setup.png'});
-  await p.evaluate(()=>{for(let n=0;n<6000&&FILMPLAY.state.phase!=='decision';n++)FILMPLAY.step(1/15)});await w(3500);
+  await p.evaluate(async()=>{for(let n=0;n<6000&&FILMPLAY.state.phase!=='decision';n++){FILMPLAY.step(1/15);if(FILMPLAY.verb&&FILMPLAY.verb())await new Promise(r=>setTimeout(r,0))}});await w(3500);
   const ask=await p.isVisible('#story-ask');await p.screenshot({path:O+ep+'-3-decision.png'});
   const first=await p.evaluate(()=>{const a=[...document.querySelectorAll('#objs .obj')][0].id.replace('obj-','');FILMPLAY.commit(a);return a});
-  await p.evaluate(()=>{for(let n=0;n<8000&&FILMPLAY.state.phase!=='end';n++)FILMPLAY.step(1/15)});await w(900);
+  await p.evaluate(async()=>{for(let n=0;n<8000&&FILMPLAY.state.phase!=='end';n++){FILMPLAY.step(1/15);if(FILMPLAY.verb&&FILMPLAY.verb())await new Promise(r=>setTimeout(r,0))}});await w(900);
   const refl=await p.isVisible('#reflect');await p.screenshot({path:O+ep+'-4-reflect.png'});
-  await p.click('#other');await w(400);await p.evaluate(()=>{for(let n=0;n<8000&&FILMPLAY.state.phase!=='end';n++)FILMPLAY.step(1/15)});await w(900);
+  await p.click('#other');await w(400);await p.evaluate(async()=>{for(let n=0;n<8000&&FILMPLAY.state.phase!=='end';n++){FILMPLAY.step(1/15);if(FILMPLAY.verb&&FILMPLAY.verb())await new Promise(r=>setTimeout(r,0))}});await w(900);
   const both=await p.textContent('#reflect .kicker');await p.screenshot({path:O+ep+'-5-other.png'});
   console.log(ep,'intro',intro,'ask',ask,'first',first,'reflection',refl,'then',JSON.stringify(both),'errors',errs.length?errs:'none','bad',bad.length?bad:'none');
   if(!intro||!ask||!refl||errs.length||bad.length)fails.push(ep);await p.close()}

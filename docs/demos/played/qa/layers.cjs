@@ -9,13 +9,13 @@ require('fs').mkdirSync(O,{recursive:true});const w=ms=>new Promise(r=>setTimeou
  const drag=async(p,sel,dx,dy,shot)=>{const bx=await p.locator(sel).boundingBox();const x=bx.x+bx.width/2,y=bx.y+bx.height/2;await p.mouse.move(x,y);await p.mouse.down();
   for(let k=1;k<=10;k++){await p.mouse.move(x+dx*k/10,y+dy*k/10);await w(25)}await w(250);await p.screenshot({path:shot});await p.mouse.up()};
  for(const pick of ['round','slips']){const {p,errs,bad}=await page();await p.goto(BASE+'docs/demos/played/');await p.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:60000});await p.click('#start');await p.waitForFunction(()=>QM.state.phase!=='start',null,{timeout:60000});
-  await p.evaluate(()=>{for(let n=0;n<4000&&QM.state.phase!=='decision';n++)QM.step(1/15)});await w(1200);
+  await p.evaluate(async()=>{for(let n=0;n<4000&&QM.state.phase!=='decision';n++)QM.step(1/15)});await w(1200);
   const st=await p.evaluate(()=>QM.state);if(!st.layered)fails.push('qm not layered');await p.locator(pick==='round'?'#platter':'#tray').waitFor({state:'visible',timeout:30000});await p.screenshot({path:O+'qm-rest.png'});
   if(pick==='round')await drag(p,'#platter',-140,30,O+'qm-turning.png');else await drag(p,'#tray',-70,-10,O+'qm-sliding.png');
   await w(1500);await p.screenshot({path:O+'qm-'+pick+'-after.png'});console.log('qm',pick,JSON.stringify(await p.evaluate(()=>QM.state)),'errors',errs.length?errs:'none','bad',bad.length?bad:'none');
   if(errs.length||bad.length)fails.push('qm '+pick);await p.close()}
  for(const ep of ['slides','scope','pixel','ship']){const {p,errs,bad}=await page();await p.goto(BASE+'docs/demos/played/scene.html?ep='+ep);await p.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:60000});await p.click('#start');await p.waitForFunction(()=>FILMPLAY.state.phase!=='start',null,{timeout:60000});
-  await p.evaluate(()=>{for(let n=0;n<4000&&FILMPLAY.state.phase!=='decision';n++)FILMPLAY.step(1/15)});await w(1500);
+  await p.evaluate(async()=>{for(let n=0;n<4000&&FILMPLAY.state.phase!=='decision';n++){FILMPLAY.step(1/15);if(FILMPLAY.verb&&FILMPLAY.verb())await new Promise(r=>setTimeout(r,0))}});await w(1500);
   const st=await p.evaluate(()=>FILMPLAY.state);if(!st.layered)fails.push(ep+' not layered');
   const objs=await p.$$('#objs .obj');const id=await objs[0].getAttribute('id');await drag(p,'#'+id,60,-40,O+ep+'-drag.png');await w(1100);await p.screenshot({path:O+ep+'-after.png'});
   console.log(ep,JSON.stringify(st),'errors',errs.length?errs:'none','bad',bad.length?bad:'none');if(errs.length||bad.length)fails.push(ep);await p.close()}

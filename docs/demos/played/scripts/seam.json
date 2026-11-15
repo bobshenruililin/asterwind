@@ -226,13 +226,28 @@
     "speaker": "You",
     "line": "We'll use the spare. Julian, take a break. You've been up all night.",
     "stage": "rest",
-    "direction": "gentle, caring, firm"
+    "direction": "gentle, caring, firm",
+    "say": true
    },
    {
     "speaker": "Julian",
     "line": "Yeah. Okay. Just keep my drawing out. Please.",
     "stage": "rest",
-    "direction": "hurt but too tired to argue"
+    "direction": "hurt but too tired to argue",
+    "alts": [
+     {
+      "if": "hide",
+      "line": "Who’s “we”? You decided. Just say you decided."
+     },
+     {
+      "if": "promise",
+      "line": "Monday. Okay. Just keep my drawing out. Please."
+     },
+     {
+      "if": "honest",
+      "line": "…At least you didn’t dress it up. Keep my drawing out."
+     }
+    ]
    },
    {
     "speaker": "",
@@ -271,7 +286,17 @@
     "speaker": "You",
     "line": "Then that's our next test. Yours. Before we record, show me your drawing.",
     "stage": "payoffA",
-    "direction": "warm, a real promise"
+    "direction": "warm, a real promise",
+    "alts": [
+     {
+      "if": "honest",
+      "line": "I said I couldn’t promise a test. I can ask for the hall on Monday. First, show me your drawing."
+     },
+     {
+      "if": "rest",
+      "line": "I sent you to bed instead of answering you. Show me your drawing. Then we find it a test."
+     }
+    ]
    },
    {
     "speaker": "Mara",
@@ -300,13 +325,32 @@
     "speaker": "You",
     "line": "Let's splint his. Together. Julian, show me where it gives.",
     "stage": "offer",
-    "direction": "decisive, warm, inviting him in"
+    "direction": "decisive, warm, inviting him in",
+    "say": true
    },
    {
     "speaker": "Mara",
     "line": "Then I need both of you on the canopy with me. Now.",
     "stage": "offer",
-    "direction": "tense, swallowing her worry, getting on with it"
+    "direction": "tense, swallowing her worry, getting on with it",
+    "alts": [
+     {
+      "if": "hide",
+      "line": "“We”? Nobody asked me. …Fine. Both of you on the canopy. Now."
+     },
+     {
+      "if": "promise",
+      "line": "Friday. I’m holding you to that. Both of you on the canopy with me. Now."
+     },
+     {
+      "if": "honest",
+      "line": "You’re asking, not telling. All right. Both of you on the canopy with me. Now."
+     },
+     {
+      "if": "shrug",
+      "line": "“Probably.” It’s my footage. …On the canopy. Now."
+     }
+    ]
    },
    {
     "speaker": "Julian",
@@ -340,7 +384,13 @@
     "speaker": "You",
     "line": "That was my call. We'll show the jam on camera, and say what worked.",
     "stage": "payoffB",
-    "direction": "owning it, steady"
+    "direction": "owning it, steady",
+    "alts": [
+     {
+      "if": "shrug",
+      "line": "I said it would probably be fine. It wasn’t. That was my call, and I’ll say so on camera."
+     }
+    ]
    },
    {
     "speaker": "Mara",
@@ -356,7 +406,7 @@
    }
   ]
  },
- "lesson": "Deadlines and ownership pull against each other. Whichever you choose, say out loud whose work you're putting first, and why.",
+ "lesson": "A decision isn’t finished until you’ve said it to the person it costs. Say “I”, say why, and only promise what you’ll do.",
  "reflections": {
   "backup": {
    "title": "You chose the spare.",
@@ -387,7 +437,26 @@
   "backup": [
    {
     "from": "Julian",
-    "text": "It moved. I wanted it to be mine. Thank you for saying Monday, and meaning it."
+    "text": "You said “we have to”. It was you. I’d have taken it better from you.",
+    "if": "hide"
+   },
+   {
+    "from": "Julian",
+    "text": "It moved. I wanted it to be mine. Thank you for saying Monday, and meaning it.",
+    "if": "promise",
+    "unless": "hide"
+   },
+   {
+    "from": "Julian",
+    "text": "You didn’t promise what you couldn’t. I was angry for a day. Then I believed the next thing you said.",
+    "if": "honest",
+    "unless": "hide"
+   },
+   {
+    "from": "Julian",
+    "text": "You sent me to bed like it was kindness. It moved without me.",
+    "if": "rest",
+    "unless": "hide"
    },
    {
     "from": "Mara",
@@ -397,12 +466,129 @@
   "repair": [
    {
     "from": "Mara",
-    "text": "It jammed on camera, and you said it was your call. That mattered more than the footage."
+    "text": "“We decided.” I didn’t. Say “I” next time. I can work with “I”.",
+    "if": "hide"
+   },
+   {
+    "from": "Mara",
+    "text": "It jammed on camera, and you said it was your call. That mattered more than the footage.",
+    "if": "promise",
+    "unless": "hide"
+   },
+   {
+    "from": "Mara",
+    "text": "You told me the risk before, not after. I chose it too. That made the jam ours.",
+    "if": "honest",
+    "unless": "hide"
+   },
+   {
+    "from": "Mara",
+    "text": "“Probably fine” cost me my footage. I’d have helped anyway, if you’d asked.",
+    "if": "shrug",
+    "unless": "hide"
    },
    {
     "from": "Julian",
     "text": "I’m going to fix that seam properly. Because you let me try."
    }
   ]
+ },
+ "say": {
+  "backup": {
+   "to": "Julian",
+   "title": "How do you tell Julian?",
+   "rows": [
+    {
+     "label": "Open",
+     "strips": [
+      {
+       "text": "Julian, I know this one is yours.",
+       "tag": "ack"
+      },
+      {
+       "text": "Okay. Decision."
+      }
+     ]
+    },
+    {
+     "label": "Decide",
+     "strips": [
+      {
+       "text": "I’m choosing Mara’s spare for the test.",
+       "tag": "own"
+      },
+      {
+       "text": "We have to use the spare.",
+       "tag": "hide"
+      }
+     ]
+    },
+    {
+     "label": "After",
+     "strips": [
+      {
+       "text": "Yours gets its own test on Monday, and I’ll be there.",
+       "tag": "promise"
+      },
+      {
+       "text": "I can’t promise yours a test before the showcase. I won’t pretend I can.",
+       "tag": "honest"
+      },
+      {
+       "text": "Go and get some sleep.",
+       "tag": "rest"
+      }
+     ]
+    }
+   ]
+  },
+  "repair": {
+   "to": "Mara",
+   "title": "How do you tell Mara?",
+   "rows": [
+    {
+     "label": "Open",
+     "strips": [
+      {
+       "text": "Mara, I know this was your footage.",
+       "tag": "ack"
+      },
+      {
+       "text": "Right. Change of plan."
+      }
+     ]
+    },
+    {
+     "label": "Decide",
+     "strips": [
+      {
+       "text": "I’m choosing to repair Julian’s rib.",
+       "tag": "own"
+      },
+      {
+       "text": "We’ve decided to fix his.",
+       "tag": "hide"
+      }
+     ]
+    },
+    {
+     "label": "After",
+     "strips": [
+      {
+       "text": "If it jams on camera, I’ll say it was my call, and help you re-shoot by Friday.",
+       "tag": "promise"
+      },
+      {
+       "text": "It might jam, and your deadline is noon. I’m asking you to carry that risk.",
+       "tag": "honest"
+      },
+      {
+       "text": "It’ll probably be fine.",
+       "tag": "shrug"
+      }
+     ]
+    }
+   ]
+  }
  }
 }

@@ -36,7 +36,10 @@ def source_commit(root):
             return None, None
         return git('rev-parse', 'HEAD'), not git('status', '--porcelain', '--', *BUILT_FROM)
     except (OSError, subprocess.CalledProcessError):
-        return None, None
+        # A host that builds from a clean export of one commit (Vercel) has no .git; it names the commit instead.
+        import os
+        sha = os.environ.get('VERCEL_GIT_COMMIT_SHA')
+        return (sha, True) if sha else (None, None)
 
 def build(root=ROOT):
     root = Path(root).resolve()

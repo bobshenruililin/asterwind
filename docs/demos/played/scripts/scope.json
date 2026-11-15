@@ -100,13 +100,30 @@
    {
     "speaker": "",
     "line": "5:58. Sam's bag holds. The umbrella still has one open seam, and its owner is standing at the door.",
-    "stage": "late"
+    "stage": "late",
+    "alts": [
+     {
+      "if": "ring",
+      "line": "5:58. Sam’s bag holds. The umbrella still has one open seam, but nobody is waiting at the door: Mrs Okafor stayed dry. It’s promised to her door by eight."
+     },
+     {
+      "if": "owner",
+      "line": "5:58. Sam’s bag holds. The umbrella still has one open seam, and Mrs Okafor is at the door, leaning on her stick, rain on her coat."
+     }
+    ]
    },
    {
     "speaker": "You",
     "line": "I'm so sorry. That's my fault, not Bo's. Can I bring it to you tomorrow, finished?",
     "stage": "own",
-    "direction": "owning it fully, apologetic, no excuses"
+    "direction": "owning it fully, apologetic, no excuses",
+    "alts": [
+     {
+      "if": "ring",
+      "line": "Bo, leave the last seam. I’ll finish it tonight and take it round myself before eight. I told her I would.",
+      "direction": "owning the new promise"
+     }
+    ]
    },
    {
     "speaker": "Sam",
@@ -125,13 +142,25 @@
     "speaker": "You",
     "line": "Sam, I can't promise you a repair that holds before six. Can we get you a library bag for tomorrow, and fix this properly on Friday at half five?",
     "stage": "return",
-    "direction": "honest, kind, steady; not brushing Sam off"
+    "direction": "honest, kind, steady; not brushing Sam off",
+    "alts": [
+     {
+      "if": "sam",
+      "line": "Sam, you said it only has to hold a laptop and lunch. I can’t promise a repair that holds before six. A library bag for tomorrow, and this one fixed properly on Friday at half five?"
+     }
+    ]
    },
    {
     "speaker": "Inez",
     "line": "Here's the address. I'll ring them now and check they've got one.",
     "stage": "offer",
-    "direction": "practical, already dialling"
+    "direction": "practical, already dialling",
+    "alts": [
+     {
+      "if": "library",
+      "line": "They’ve got one left, and they close at six. Here’s the address. Go now."
+     }
+    ]
    },
    {
     "speaker": "Sam",
@@ -142,17 +171,29 @@
    {
     "speaker": "",
     "line": "The umbrella is ready at ten to six. Every booked repair is done on time. Sam steps out into the rain, holding the bag shut with one hand.",
-    "stage": "time"
+    "stage": "time",
+    "alts": [
+     {
+      "if": "library",
+      "line": "The umbrella is ready at ten to six. Every booked repair is done on time. Sam runs across the square holding the bag shut, and reaches the library with four minutes to spare."
+     }
+    ]
    },
    {
     "speaker": "Bo",
     "line": "I hope they've got a bag.",
     "stage": "ending-return",
-    "direction": "soft, watching Sam go"
+    "direction": "soft, watching Sam go",
+    "alts": [
+     {
+      "if": "library",
+      "line": "They’ll make it. You checked."
+     }
+    ]
    }
   ]
  },
- "lesson": "Every yes to the person in front of you is paid for by someone, often someone who isn't in the room. Name who pays before you choose.",
+ "lesson": "Every yes to the person in front of you is paid for by someone, often someone who isn’t in the room. Find out who pays before you choose.",
  "reflections": {
   "extend": {
    "title": "You made room for Sam.",
@@ -186,18 +227,79 @@
     "text": "I wore the bag to my first day. It held. Thank you."
    },
    {
+    "from": "Mrs Okafor",
+    "text": "Thank you for ringing first. It was at my door by eight. The last seam is a little crooked.",
+    "if": "ring"
+   },
+   {
     "from": "Bo",
-    "text": "You could have asked me before you gave the umbrella’s time away. I’d have said yes."
+    "text": "You knew it was Mrs Okafor. You gave her time away anyway. I’d still have said yes, if you’d asked me.",
+    "if": "owner",
+    "unless": "ring"
+   },
+   {
+    "from": "Bo",
+    "text": "You could have asked me before you gave the umbrella’s time away. I’d have said yes.",
+    "unless": [
+     "ring",
+     "owner"
+    ]
    }
   ],
   "return": [
    {
     "from": "Sam",
-    "text": "The library had one bag left. I got lucky. I might not have."
+    "text": "One bag left, and you’d checked. I ran. I made it.",
+    "if": "library"
+   },
+   {
+    "from": "Sam",
+    "text": "The library had one bag left. I got lucky. I might not have.",
+    "unless": "library"
    },
    {
     "from": "Inez",
     "text": "Every booking on time. It still felt bad watching Sam walk out into the rain."
+   }
+  ]
+ },
+ "ask": {
+  "kicker": "5:32 · before you decide",
+  "title": "Two questions, then the clock decides for you.",
+  "limit": 2,
+  "clock": [
+   5,
+   32
+  ],
+  "minutes": 3,
+  "questions": [
+   {
+    "id": "sam",
+    "to": "Sam",
+    "who": "Sam",
+    "ask": "What do you actually need for tomorrow?",
+    "answer": "Honestly? Something that holds a laptop and my lunch. It doesn’t have to be this bag. I just can’t turn up carrying it all in my arms."
+   },
+   {
+    "id": "owner",
+    "to": "Bo",
+    "who": "Bo",
+    "ask": "Who is the umbrella for?",
+    "answer": "Mrs Okafor, from the flats. She walks with a stick. She’s coming out in this rain for it."
+   },
+   {
+    "id": "ring",
+    "to": "Inez",
+    "who": "Inez",
+    "ask": "Can you ring the umbrella’s owner?",
+    "answer": "She says she’d rather not come out in this. But she needs it by eight tomorrow, for the clinic. Someone would have to take it round."
+   },
+   {
+    "id": "library",
+    "to": "Inez",
+    "who": "Inez",
+    "ask": "Has anyone checked the library?",
+    "answer": "Ringing now… They’ve one bag left, and they close at six. Sam would have to run."
    }
   ]
  }

@@ -169,7 +169,7 @@ def verify_play(root):
     # Read the small literal declarations without executing JavaScript. Fail
     # clearly if that source contract changes rather than silently losing QA.
     played_sources = {}
-    for name in ('stage.js', 'support.js', 'responsive.css', 'quiet.js', 'pixel.js', 'scene.js', 'story.js', 'story.css', 'clips.js'):
+    for name in ('stage.js', 'support.js', 'responsive.css', 'quiet.js', 'pixel.js', 'scene.js', 'story.js', 'story.css', 'clips.js', 'verbs.js'):
         owner = root / PLAYED / name
         require(root / PLAYED / 'index.html', name)
         if owner.is_file():

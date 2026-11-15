@@ -1,8 +1,24 @@
 # Current handoff (keep this short and current)
 
-Updated 8 November 2026 by Opus, after the ambition pass ([brief](AMBITION-HANDOFF-2026-11-08.md)). Branch `claude/blissful-noether-ryccjs` (continues `claude/awesome-hypatia-6bf97q` from `78f03ca`). Published build: `a8e4955` (`pages-runtime` at `85d677f`), verified live.
+Updated 15 November 2026. Branch `claude/awesome-hypatia-6bf97q` (now includes `claude/blissful-noether-ryccjs`). Hosted on Vercel from this branch; see the release table for the URL.
 
-## What changed in this pass
+## 15 November: the ideas, decided
+
+The eleven lab sketches were sorted into the game, a mode, or the bench. The public record is `docs/demos/ideas/index.html` ("How it was made").
+
+- **In the game** (script-driven, in `docs/demos/played/verbs.js` + `scene.js`):
+  - **Listen:** The Quiet Minute (8 Nov pilot, unchanged).
+  - **Ask:** One More Chair. After the setup, two of four questions, untimed (`ask` in `scripts/scope.json`). Answers play as lines. They change lines inside both outcomes (`alts` on a beat, with `if`/`unless`) and the notes. No question removes the cost; ringing the owner turns a broken promise into a delivery you owe.
+  - **Say it:** The 3:00 AM Seam. After the choice, the beat marked `say` waits while you build the sentence from strips (`say` in `scripts/seam.json`). The reply, a later line and the note follow its tags: `own`/`hide`, `promise`/`honest`/`rest`/`shrug`.
+  - **Notes:** every ending (8 Nov), now conditional on what you asked or said.
+- **A mode:** *Together* (`docs/demos/played/together.html`, `/together`): two people decide in secret on one device, then argue the other side. It reads the scripts, saves nothing and reports no outcome. Linked from the opening card.
+- **On the bench**, with reasons on the page: Chair, Hold the room, Your rule, Hand over the pen, The week, the pixel filter.
+- **Contract unchanged:** two outcomes per story, one `completed` per session. Asking and saying never complete a story. *Again* clears what you asked and said; *The other way* keeps what you asked.
+- **New lines are captions only.** No TTS model was available in this session, so alternates and answers have no voice; the original voiced line plays whenever no alternate applies.
+- **Hosting:** `vercel.json` builds with `python3 scripts/build-play.py` and serves `dist/play`. `/` redirects to the night, `/together` and `/workshop` to their pages. GitHub Pages still serves the 8 Nov build.
+- **Checks added:** `node docs/demos/played/qa/verbs.cjs <out>` (ask, say, limits, keyboard, the other way, again, phone) and `qa/pages.cjs <out>` (Together, the decisions page, the opening card). The older story/film loops now answer an open verb panel with its defaults.
+
+## 8 November: the ambition pass
 
 **Leadership is now something the player does, in the pilot episode.** *The Quiet Minute, listened* (`docs/demos/played/listen.html`; design and state map in [QUIET-MINUTE-LISTEN-2026-11-08.md](QUIET-MINUTE-LISTEN-2026-11-08.md)):
 

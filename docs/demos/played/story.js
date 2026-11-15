@@ -38,7 +38,7 @@ function create(script){
   reflect(choice,buttons){const r=script.reflections?.[choice];if(!r)return false;seen.add(choice);card.textContent='';
    // The people affected answer back (8 Nov): their notes carry what the choice kept and what it cost, side by side.
    // A story without authored notes (The Empty Square, pending its lived-experience review) keeps the kept/cost card.
-   const notes=script.notes?.[choice];card.classList.toggle('notes-end',!!notes);
+   const all=script.notes?.[choice],ok=this.cond||(()=>true),notes=all&&all.filter(n=>!n.if&&!n.unless||ok(n));card.classList.toggle('notes-end',!!notes);/* notes can depend on what you asked or said (verbs.js) */
    if(notes){const both=seen.size>1;const h=el('h2',null,r.title);h.id='reflect-title';card.append(el('p','kicker',both?'Both ways seen':'Afterwards'),h);
     const row=el('div','notes');notes.forEach((n,i)=>{const d=el('article','note');d.style.setProperty('--r',((i*5)%7-3)*.8+'deg');d.style.setProperty('--d',(.25+i*.5)+'s');
      d.append(el('p',null,n.text),el('span','from','— '+n.from));d.setAttribute('aria-label','A note from '+n.from+': '+n.text);row.append(d)});card.append(row);

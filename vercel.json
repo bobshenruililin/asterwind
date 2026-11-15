@@ -1,0 +1,59 @@
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "framework": null,
+ "installCommand": "",
+ "buildCommand": "python3 scripts/build-play.py",
+ "outputDirectory": "dist/play",
+ "cleanUrls": false,
+ "redirects": [
+  {
+   "source": "/",
+   "destination": "/docs/demos/unfolded/?v=2",
+   "permanent": false
+  },
+  {
+   "source": "/together",
+   "destination": "/docs/demos/played/together.html",
+   "permanent": false
+  },
+  {
+   "source": "/workshop",
+   "destination": "/docs/demos/ideas/",
+   "permanent": false
+  },
+  {
+   "source": "/ideas",
+   "destination": "/docs/demos/ideas/",
+   "permanent": false
+  },
+  {
+   "source": "/play",
+   "destination": "/",
+   "permanent": false
+  }
+ ],
+ "headers": [
+  {
+   "source": "/(.*)\\.(webp|png|jpg|mp3|woff2|ttf)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=3600, stale-while-revalidate=604800"
+    }
+   ]
+  },
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Content-Type-Options",
+     "value": "nosniff"
+    },
+    {
+     "key": "Referrer-Policy",
+     "value": "strict-origin-when-cross-origin"
+    }
+   ]
+  }
+ ]
+}

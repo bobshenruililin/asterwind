@@ -96,6 +96,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #title.v2 .t-how{font-style:normal;color:#f1e6cf}
 #title.v2 .t-note{font:500 10.5px/1.8 Plex,ui-monospace,monospace;letter-spacing:.12em;color:#b8ad99;margin-top:1.1em}
 #title.v2 .t-btns{justify-content:flex-start}
+#title.v2 .t-more{margin:1.4em 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;font:500 10.5px Plex,ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+#title.v2 .t-more a{color:#e9c27a;text-decoration:none;border-bottom:1px solid #e9c27a66;padding:.5em 0 .2em}#title.v2 .t-more a:hover,#title.v2 .t-more a:focus-visible{color:#ffe2a0;border-color:#ffe2a0;outline:none}
 #title.v2 button#begin,#title.v2 button#resume,#title.v2 button#restart{font:500 11px Plex,ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;background:#0b0a0dcc;border:1px solid #f5ead655;border-radius:3px;color:#f5ead6;min-height:46px;padding:0 1.6em}
 #title.v2 button#begin:hover,#title.v2 button#begin:focus-visible{border-color:var(--gold);color:#ffe2a0}
 @media(max-height:520px){#title.v2 .t-kicker{margin-bottom:.2em}#title.v2 h1{font-size:52px}#title.v2 .t-sub{margin:.4em auto .8em;font-size:13.5px;line-height:1.4}#title.v2 .t-how,#title.v2 .t-note{margin-top:.35em}#title.v2 .t-note{font-size:11.5px}}
@@ -825,9 +827,11 @@ if(V2){const d=loadSave();restoreNight(d);$('voice').hidden=true;$('nb-open').hi
  // the opening card: what this is, how to play, and the review notice, before the machine lights up
  const t=$('title');t.classList.add('v2');t.querySelector('.t-kicker').textContent='Asterwind · CCGL';
  t.querySelector('.t-sub').innerHTML='After hours in a design studio, each drink in the machine holds one moment where someone has to lead.'
-  +'<br>Step inside and listen. When the question comes, choose with your hands. No choice is the right one: each keeps something and costs something.'
+  +'<br>Inside, leading is something you do: who you listen to, what you ask, how you say a hard thing. Then you choose, and no choice is the right one.'
   +'<span class="t-how">About three minutes a story. Walk as many as you like, then wait for morning.</span>'
   +'<span class="t-note">Sound on if you can; captions are always there.<span class="t-land"> On a phone, sideways is best.</span><br>The Empty Square has not yet had its lived-experience review.</span>';
+ // two side doors: the pass-the-device mode for a pair, and the record of what was tried and decided
+ const more=document.createElement('p');more.className='t-more';more.innerHTML='<a href="'+ROOT+'docs/demos/played/together.html">Two of you? Play it together</a><a href="'+ROOT+'docs/demos/ideas/">How it was made</a>';t.append(more);
  if(G.walked.length){$('begin').textContent='Continue the night';$('restart').hidden=false}
  setTimeout(()=>$('begin').focus({preventScroll:true}),80)}if(saved){$('resume').hidden=false;$('restart').hidden=false;$('begin').hidden=true}
 if(!V2)setTimeout(()=>(saved?$('resume'):$('begin')).focus({preventScroll:true}),60);
